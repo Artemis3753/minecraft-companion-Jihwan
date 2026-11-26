@@ -22,3 +22,6 @@ Thumbs.db
 
 # 에디터
 .idea/
+
+# 로컬 전용 Claude 스킬 (Matt Pocock tdd 복사본 — 남의 문서라 공개 저장소에 올리지 않음)
+.claude/skills/
