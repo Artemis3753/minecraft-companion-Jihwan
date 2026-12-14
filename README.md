@@ -15,7 +15,7 @@ practice full-stack design.
 ## Status
 
 ✅ Complete — the MVP scope in [`docs/PRD.md`](docs/PRD.md) is done, and every
-endpoint is verified against a live Paper server.
+endpoint that talks to Minecraft was verified against a live Paper server.
 
 ## Demo
 
@@ -25,7 +25,9 @@ below was clicked; the cursor does not move.
 
 ![The dashboard turning green by itself once the restarted server answers again](docs/images/dashboard.gif)
 
-**Stopping the server takes two steps.** No destructive action is a single click.
+**The stop button takes two steps.** So does removing a whitelist entry. The
+Console is the exception: it sends what you type, so `stop` typed there runs
+immediately, with no confirmation.
 
 ![The stop button, asking for confirmation](docs/images/dashboard-two-step.png)
 
@@ -43,18 +45,20 @@ below was clicked; the cursor does not move.
 
 ## Why there is no live URL
 
-I chose not to deploy this publicly: as the code stands there is no HTTPS, no
-limit on login attempts, and tokens never expire. Reaching this back end at all
-is full control of the Minecraft server, so it runs locally. There is a
+I chose not to deploy this publicly: there is no HTTPS, so the password would
+cross the network in plain text, and logging in to this back end is full control
+of the Minecraft server. So it runs locally. There is a
 [recorded walkthrough](https://youtu.be/STs8S6lfzRQ) instead — the reasoning is
 in [`docs/PRD.md`](docs/PRD.md).
 
 ## Features
 
 - Authentication with a single shared password
+- Login limit: 5 failures from one address locks it for up to 15 minutes
+- Tokens expire after 12 hours, and logging out discards them on the server
 - Server online/offline status and the connected players list
 - Stop the server, behind a confirmation step
-- Console — send any RCON command and read the reply
+- Console — send any RCON command and read the reply, with no confirmation step (including `stop`)
 - Whitelist management: list, add, remove
 - Log viewer
 
@@ -144,7 +148,8 @@ cd client
 npm run dev
 ```
 
-The back end listens on `PORT` (default `3001`). Check that it is up:
+The back end refuses to start if `DASHBOARD_PASSWORD` is empty. It listens on
+`PORT` (default `3001`). Check that it is up:
 
 ```bash
 curl http://localhost:3001/api/health
@@ -157,6 +162,23 @@ without the Minecraft server.
 Both processes read their `.env` once at startup, so editing either file means
 restarting that process.
 
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+The tests use Node's built-in runner and cover authentication: the attempt
+limit, token expiry, logout, the routes that must reject a request without a
+token, and the empty-password refusal. They do not cover the RCON reply parsing,
+the log reader, or the React screens. CI runs them, plus the client lint and
+build, on every pull request.
+
+Limits of the login protection: the failure counts are in memory, so a restart
+clears them; an attacker who changes addresses gets new attempts; and behind a
+reverse proxy every visitor would share one address.
+
 ## How I work with Claude Code
 
 This project was built with Claude Code, working from the rules in [`CLAUDE.md`](CLAUDE.md), which it reads at the start of every session.
@@ -166,7 +188,8 @@ This project was built with Claude Code, working from the rules in [`CLAUDE.md`]
 - **Scope:** "Don't write whole features unprompted." Claude proposes an approach and waits for my agreement before it writes code.
 - **Untrusted text:** server output is rendered "as React elements, never `dangerouslySetInnerHTML`".
 - **Commits:** "The developer writes the commit message." Claude supplies notes; a `Co-Authored-By` trailer is meant to mark commits whose code or prose came from Claude.
-- **Not here:** hooks, custom commands, and an automated test runner.
+- **Exception:** for the 2026-12 authentication hardening, I approved the behaviour and Claude Code chose the structure and names and wrote the code and tests.
+- **Not here:** hooks and custom commands.
 
 ## Documentation
 

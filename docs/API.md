@@ -26,6 +26,8 @@ means logging tools and proxies already recognise it as sensitive.
 401  { "error": "Token is invalid" }
 ```
 
+The same answer covers a missing, wrong, expired, or logged-out token.
+
 ### `GET /api/health`
 
 Whether this back end is running. Setup uses it to confirm the process came up.
@@ -51,6 +53,7 @@ issues one.
 | Request | `{ "password": "…" }` — the dashboard password |
 | `200` | `{ "accessToken": "3f8a91e2-7c4d-4b1a-9e05-2d6f8c3a7b19" }` |
 | `401` | `{ "error": "Password does not match." }` |
+| `429` | `{ "error": "Too many failed attempts. Try again later." }` |
 
 The request key is `password`, not `dashboardPassword`. `.env` needs the longer
 name because `RCON_PASSWORD` sits beside it, but only one password ever reaches
@@ -59,7 +62,28 @@ here to tell it apart from.
 
 The token is a random string held in the back end's memory, not a signed token.
 One process and one shared password mean statelessness buys nothing, and
-restarting the back end simply requires logging in again.
+restarting the back end simply requires logging in again. It expires 12 hours
+after it is issued, and a new login replaces it.
+
+**Attempt limit.** After 5 failed logins from one address, that address gets
+`429` until 15 minutes have passed since its first failure, even with the right
+password — otherwise guessing could simply continue. A successful login clears
+the count. It is counted per address so that someone else's failures do not lock
+the owner out, and it lives in memory, so a restart clears it.
+
+### `POST /api/logout`
+
+Discards the current token on the back end. Deleting it in the browser alone
+would leave a leaked copy working until it expired.
+
+| | |
+| --- | --- |
+| Auth | token required |
+| Request | no body |
+| `200` | `{}` |
+
+`200` with an empty object rather than `204`, because the client reads every
+successful response as JSON.
 
 ### `GET /api/players`
 

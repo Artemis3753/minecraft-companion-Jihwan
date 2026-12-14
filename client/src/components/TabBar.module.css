@@ -36,3 +36,11 @@
      링크가 아니라 상태 표시처럼 읽히고, 강조가 두 겹이 되어 오히려 약해진다. */
   border-bottom-color: var(--accent);
 }
+
+/* 탭이 아니라 동작이라 오른쪽 끝으로 떼어 놓는다. auto 여백이 남는 공간을 전부
+   가져가서 버튼을 밀어낸다. */
+.logout {
+  margin-left: auto;
+  align-self: center;
+  padding: 4px 12px;
+}
