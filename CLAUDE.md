@@ -5,12 +5,12 @@
 A web dashboard for monitoring and managing a Paper Minecraft server remotely
 over RCON.
 
-**The back end is complete.** All nine endpoints in `docs/API.md` are implemented
+**The back end is complete.** All ten endpoints in `docs/API.md` are implemented
 and verified against the live server. **Every screen in `client/` now works** —
 Login, Dashboard, Console, Whitelist, and Logs — with the four tab screens
 behind a token guard. Styling is done. The MVP scope in `docs/PRD.md` is met: the
 demo is recorded and published, the screenshots are in `docs/images/`, and
-`README.md` is written. There is still no test runner, and `server/` has no
+`README.md` is written. `server/` has authentication tests (`node:test`) but no
 linter.
 
 ## Absolute rules
@@ -154,9 +154,12 @@ minecraft-companion-Jihwan/
 │           └── TabBar.module.css    # the first CSS Module
 └── server/
     ├── package.json
-    ├── index.js          # Express app, router wiring, 404 + error handler
+    ├── app.js            # Express app, router wiring, 404 + error handler
+    ├── index.js          # password check at startup, then listen
+    ├── test/auth.test.js # authentication tests
     ├── routes/           # one file per URL path segment
-    │   ├── auth.js       # POST /api/login + the requireToken middleware
+    │   ├── auth.js       # POST /api/login, attempt limit, token, requireToken
+    │   ├── logout.js     # POST /api/logout
     │   ├── players.js    # GET /api/players — the only route with no auth
     │   ├── stop.js       # POST /api/stop
     │   ├── whitelist.js  # GET/POST/DELETE /api/whitelist
@@ -185,7 +188,7 @@ navigate.
 | Start the Paper server | run `start.bat` in `c:\mc-test-server` |
 | Run the front end | `npm run dev` in `client/` (Vite dev server, default port 5173) |
 | Run the back end | `npm start` in `server/` (reads `server/.env`, listens on `PORT`, default 3001) |
-| Tests | not yet — no test runner chosen |
+| Tests | `npm test` in `server/` (`node:test`, authentication only) |
 | Lint | `npm run lint` in `client/` — oxlint, which shipped with the Vite template and was kept rather than swapped for the ESLint originally planned. `server/` has no linter |
 
 ## Domain context

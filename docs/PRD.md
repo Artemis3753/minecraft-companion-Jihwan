@@ -188,6 +188,10 @@ shapes, and error semantics are recorded in `docs/API.md`, so `client/` and
 `server/` are each built against a settled contract rather than against each
 other.
 
+**Update (2026-12-14).** Login now has an attempt limit and tokens expire, so two
+of the four properties above no longer hold. There is still no HTTPS and the
+console still filters nothing, so the decision stands.
+
 ## Avoiding an API-wrapper project
 
 A portfolio project that calls someone else's finished REST API and renders the

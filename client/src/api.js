@@ -80,6 +80,18 @@ export function saveToken(token) {
 export function hasToken() {
   return !!sessionStorage.getItem(TOKEN_STORAGE_KEY);
 }
+
+// 서버의 토큰까지 버려야 로그아웃이다. 요청이 실패해도(백엔드가 꺼져 있거나 토큰이
+// 이미 만료) 이 탭의 토큰은 지운다 — 버튼을 눌렀는데 로그인 상태가 남으면 안 된다.
+export async function logout() {
+  try {
+    await request('/api/logout', { method: 'POST' });
+  } catch (error) {
+    console.error(error);
+  } finally {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+}
 export async function getPlayers() {
   return request('/api/players');
 }

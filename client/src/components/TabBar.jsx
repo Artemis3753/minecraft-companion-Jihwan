@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 
+import { logout } from '../api.js';
 import styles from './TabBar.module.css';
 
 // 경로와 라벨을 배열로 둔 이유: 탭이 늘거나 이름이 바뀔 때 고칠 곳이 한 군데다.
@@ -12,6 +13,14 @@ const TABS = [
 ];
 
 export default function TabBar() {
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    // replace를 쓰는 이유: 뒤로가기로 로그아웃 전 화면에 돌아가지 않게 한다.
+    navigate('/login', { replace: true });
+  }
+
   return (
     <nav className={styles.bar}>
       {TABS.map((tab) => (
@@ -31,6 +40,9 @@ export default function TabBar() {
           {tab.label}
         </NavLink>
       ))}
+      <button type="button" className={styles.logout} onClick={handleLogout}>
+        Log out
+      </button>
     </nav>
   );
 }
